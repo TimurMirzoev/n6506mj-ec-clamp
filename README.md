@@ -187,6 +187,18 @@ The module is never auto-loaded by hardware match; only the `modules-load.d` ent
 
 More detail: [docs/analysis.md](docs/analysis.md), [docs/test-results.md](docs/test-results.md).
 
+### Using Vortex fan control?
+
+[Vortex](https://github.com/TimurMirzoev/vortex-asus-linux) (fan control for this laptop) uses the same EC ports
+(0x25C-0x25D) and contains the same workaround, so do not install both:
+- `n6506_unclamp` refuses to load while `vortex_ec` holds the ports.
+- If `n6506_unclamp` was loaded first, `vortex_ec` still loads but only reads fan RPM: no fan control and no
+  `auto_unclamp`.
+
+What to choose:
+- **Using Vortex:** do not install `n6506_unclamp`; enable `auto_unclamp=1` in `vortex_ec` instead.
+- **Only want the clamp fix:** install this module, not Vortex.
+
 ### Uninstall
 
 ```sh
