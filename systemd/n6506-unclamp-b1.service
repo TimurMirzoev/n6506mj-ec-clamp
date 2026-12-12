@@ -1,0 +1,17 @@
+# Stage 2 of the battery-clamp fix (stage 1 = n6506_unclamp auto_unclamp=1).
+# Waits for /sys/devices/platform/n6506_unclamp/unclamp_status to leave "pending" (<= 15 s); if "failed" ->
+# full platform reset (reboot=pci, B1), at most once per 30 min (stamp in /var/lib/n6506-unclamp). Not enabled by default.
+[Unit]
+Description=n6506_unclamp: full reset (reboot=pci) if the EC clamp fix failed
+After=local-fs.target systemd-modules-load.service
+Before=display-manager.service
+ConditionPathExists=/sys/devices/platform/n6506_unclamp/unclamp_status
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/n6506-unclamp/unclamp-b1.sh
+TimeoutStartSec=30
+StateDirectory=n6506-unclamp
+
+[Install]
+WantedBy=multi-user.target

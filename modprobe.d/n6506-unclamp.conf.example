@@ -1,0 +1,4 @@
+# n6506_unclamp: lift the EC battery clamp at boot (writes to the EC only when the exact clamp signature is present).
+# Copy to /etc/modprobe.d/n6506-unclamp.conf, and load the module at boot:
+#   echo n6506_unclamp | sudo tee /etc/modules-load.d/n6506-unclamp.conf
+options n6506_unclamp auto_unclamp=1
