@@ -161,7 +161,7 @@ driver `vortex_ec`; see the testing status at the top):
 
 ### Undo
 
-- Disable: remove `/etc/modprobe.d/n6506-unclamp.conf` (and disable the optional unit); see Uninstall above.
+- Disable or remove everything: see [Uninstall](#uninstall).
 - The two writes are undone by the EC itself on the next full reset (BIOS entry / `reboot=pci` / power cycle).
 
 ## Install (Linux)
@@ -185,10 +185,26 @@ sudo systemctl enable n6506-unclamp-b1.service
 The module is never auto-loaded by hardware match; only the `modules-load.d` entry loads it. After a cold start check
 `cat /sys/devices/platform/n6506_unclamp/unclamp_status` and `journalctl -k -b | grep n6506_unclamp`.
 
-Uninstall: `sudo rm /etc/modprobe.d/n6506-unclamp.conf /etc/modules-load.d/n6506-unclamp.conf; sudo systemctl disable
-n6506-unclamp-b1.service; sudo dkms remove n6506_unclamp/0.1.0 --all`.
-
 More detail: [docs/analysis.md](docs/analysis.md), [docs/test-results.md](docs/test-results.md).
+
+### Uninstall
+
+```sh
+# optional stage 2 (if installed)
+sudo systemctl disable n6506-unclamp-b1.service
+sudo rm -f /etc/systemd/system/n6506-unclamp-b1.service /usr/local/lib/n6506-unclamp/unclamp-b1.sh
+sudo rm -rf /var/lib/n6506-unclamp
+sudo systemctl daemon-reload
+# automatic fix at boot
+sudo rm -f /etc/modprobe.d/n6506-unclamp.conf /etc/modules-load.d/n6506-unclamp.conf
+# the module itself
+sudo modprobe -r n6506_unclamp
+sudo dkms remove n6506_unclamp/0.1.0 --all
+sudo rm -rf /usr/src/n6506_unclamp-0.1.0
+```
+
+To only switch the automatic fix off, removing `/etc/modprobe.d/n6506-unclamp.conf` is enough (the module then
+loads read-only).
 
 ## What ASUS should fix in the EC firmware
 
